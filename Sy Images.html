@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sy Images</title>
+<style>
+  :root{
+    --green:#9fe0b8;
+    --green-2:#c8f2d8;
+    --green-deep:#4fae7d;
+    --text:#1f3328;
+    --muted:#5f7a6b;
+    --glass:rgba(255,255,255,.58);
+    --glass-strong:rgba(255,255,255,.78);
+    --border:rgba(255,255,255,.65);
+    --radius:32px;
+    --shadow:0 12px 40px rgba(80,160,120,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    min-height:100vh;
+    background:linear-gradient(135deg,#eafaf0 0%,#f7fffa 35%,#dff5e7 65%,#ffffff 100%);
+    background-size:300% 300%;
+    animation:bgFlow 18s ease infinite;
+    -webkit-font-smoothing:antialiased;
+  }
+  @keyframes bgFlow{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+
+  .bg-orb{
+    position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0;
+    animation:orbFloat 20s ease-in-out infinite alternate;
+  }
+  .orb-1{width:420px;height:420px;background:#b8f0cd;top:-120px;left:-100px}
+  .orb-2{width:360px;height:360px;background:#d6f7e2;bottom:-120px;right:-80px;animation-delay:-8s}
+  @keyframes orbFloat{
+    from{transform:translate3d(0,0,0) scale(1)}
+    to{transform:translate3d(40px,-30px,0) scale(1.08)}
+  }
+
+  .app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+
+  /* 导航 */
+  .nav{
+    position:sticky;top:16px;z-index:20;
+    display:flex;align-items:center;gap:18px;
+    padding:12px 18px;
+    background:var(--glass);
+    backdrop-filter:blur(24px) saturate(1.6);
+    -webkit-backdrop-filter:blur(24px) saturate(1.6);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .brand{
+    font-size:20px;font-weight:800;letter-spacing:.3px;
+    background:linear-gradient(90deg,#3f9f6f,#6fd39a);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    white-space:nowrap;
+  }
+  .nav-links{display:flex;gap:6px;margin-left:8px;flex-wrap:wrap}
+  .nav-link{
+    padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);
+    transition:all .25s cubic-bezier(.22,1,.36,1);
+    background:transparent;border:none;cursor:pointer;
+  }
+  .nav-link:hover{background:rgba(159,224,184,.28);color:var(--text)}
+  .nav-link.active{background:linear-gradient(135deg,#a9e8c0,#7fd6a3);color:#173d2a;box-shadow:0 6px 18px rgba(111,211,154,.35)}
+  .gd-tip{
+    margin-left:auto;
+    font-size:12.5px;font-weight:600;color:#2f6b4d;
+    padding:8px 14px;border-radius:999px;
+    background:rgba(159,224,184,.35);
+    border:1px solid rgba(127,214,163,.5);
+    transition:all .25s cubic-bezier(.22,1,.36,1);
+    white-space:nowrap;
+  }
+  .gd-tip:hover{background:rgba(159,224,184,.6);transform:translateY(-1px);box-shadow:0 8px 18px rgba(111,211,154,.3)}
+
+  /* 页面切换 */
+  .page{display:none;animation:pageIn .45s cubic-bezier(.22,1,.36,1)}
+  .page.active{display:block}
+  @keyframes pageIn{
+    from{opacity:0;transform:translateY(14px) scale(.99)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+  }
+
+  .hero{padding:42px 6px 18px;text-align:center}
+  .hero h1{
+    margin:0 0 10px;font-size:clamp(30px,5vw,46px);font-weight:850;letter-spacing:.5px;
+    background:linear-gradient(120deg,#2f8a5d,#7fd6a3 60%,#3f9f6f);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{margin:0;color:var(--muted);font-size:15px}
+
+  /* 搜索 */
+  .search-wrap{display:flex;gap:10px;max-width:760px;margin:26px auto 18px}
+  .search-input{
+    flex:1;height:52px;padding:0 22px;font-size:15px;color:var(--text);
+    border-radius:999px;border:1px solid var(--border);outline:none;
+    background:var(--glass-strong);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 8px 26px rgba(80,160,120,.12);
+    transition:all .25s cubic-bezier(.22,1,.36,1);
+  }
+  .search-input:focus{box-shadow:0 0 0 4px rgba(127,214,163,.28),0 10px 28px rgba(80,160,120,.18);border-color:#9fe0b8}
+  .search-btn{
+    height:52px;padding:0 26px;border-radius:999px;border:none;cursor:pointer;
+    font-size:15px;font-weight:700;color:#173d2a;
+    background:linear-gradient(135deg,#b6f0cc,#7fd6a3);
+    box-shadow:0 10px 24px rgba(111,211,154,.35);
+    transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s;
+  }
+  .search-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(111,211,154,.45)}
+  .search-btn:active{transform:scale(.96)}
+
+  /* 筛选 */
+  .filters{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 auto 28px;max-width:980px}
+  .chip{
+    padding:9px 18px;border-radius:999px;font-size:13.5px;font-weight:650;cursor:pointer;
+    color:var(--muted);background:var(--glass);border:1px solid var(--border);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    transition:all .25s cubic-bezier(.22,1,.36,1);
+    user-select:none;
+  }
+  .chip:hover{transform:translateY(-2px);color:var(--text);background:rgba(255,255,255,.8)}
+  .chip.active{
+    color:#173d2a;background:linear-gradient(135deg,#b6f0cc,#7fd6a3);
+    border-color:rgba(127,214,163,.7);
+    box-shadow:0 8px 20px rgba(111,211,154,.32);
+  }
+  .chip:active{transform:scale(.95)}
+
+  /* 卡片网格 */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:18px;
+  }
+  .card{
+    position:relative;
+    padding:22px 22px 18px;
+    border-radius:var(--radius);
+    background:var(--glass);
+    border:1px solid var(--border);
+    backdrop-filter:blur(22px) saturate(1.5);
+    -webkit-backdrop-filter:blur(22px) saturate(1.5);
+    box-shadow:0 10px 30px rgba(80,160,120,.12);
+    cursor:pointer;
+    transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .card:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 20px 44px rgba(80,160,120,.22)}
+  .card:active{transform:scale(.99)}
+  .card-title{font-size:16px;font-weight:750;line-height:1.45;color:var(--text)}
+  .card-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{
+    font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;
+    color:#2f6b4d;background:rgba(159,224,184,.42);border:1px solid rgba(127,214,163,.45);
+  }
+  .size{font-size:13px;font-weight:650;color:var(--muted)}
+  .card-ed2k{
+    font-size:11.5px;color:var(--muted);word-break:break-all;line-height:1.5;
+    background:rgba(255,255,255,.45);border-radius:14px;padding:8px 10px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .copy-btn{
+    align-self:flex-start;
+    padding:8px 16px;border-radius:999px;border:none;cursor:pointer;
+    font-size:13px;font-weight:700;color:#173d2a;
+    background:linear-gradient(135deg,#c6f5d8,#8fe0b0);
+    box-shadow:0 6px 16px rgba(111,211,154,.28);
+    transition:transform .18s cubic-bezier(.22,1,.36,1),background .2s;
+  }
+  .copy-btn:hover{transform:translateY(-2px)}
+  .copy-btn:active{transform:scale(.93)}
+  .copy-btn.copied{background:linear-gradient(135deg,#8fe0b0,#5cc98a);color:#fff}
+
+  /* 空状态 */
+  .empty{
+    display:none;text-align:center;padding:60px 20px;color:var(--muted);
+    background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  }
+  .empty.show{display:block;animation:pageIn .35s ease}
+  .empty .icon{font-size:38px;margin-bottom:10px}
+
+  /* 详情页 */
+  .detail-top{display:flex;align-items:center;gap:12px;margin:34px 0 20px}
+  .back-btn{
+    padding:9px 18px;border-radius:999px;border:1px solid var(--border);cursor:pointer;
+    font-size:14px;font-weight:650;color:var(--muted);background:var(--glass);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    transition:all .22s cubic-bezier(.22,1,.36,1);
+  }
+  .back-btn:hover{transform:translateY(-2px);color:var(--text);background:rgba(255,255,255,.85)}
+  .back-btn:active{transform:scale(.94)}
+  .detail-card{
+    padding:30px;border-radius:var(--radius);
+    background:var(--glass-strong);border:1px solid var(--border);
+    backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);
+    box-shadow:var(--shadow);
+  }
+  .detail-title{font-size:clamp(22px,3.4vw,30px);font-weight:800;margin:0 0 22px;line-height:1.35}
+  .info-table{width:100%;border-collapse:separate;border-spacing:0 10px}
+  .info-table th{
+    width:110px;text-align:left;font-size:13px;font-weight:700;color:var(--muted);
+    vertical-align:top;padding:14px 12px 14px 0;
+  }
+  .info-table td{
+    font-size:14px;color:var(--text);padding:14px 16px;
+    background:rgba(255,255,255,.55);border-radius:16px;
+    word-break:break-all;line-height:1.6;
+  }
+  .detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .primary-btn{
+    padding:12px 24px;border-radius:999px;border:none;cursor:pointer;
+    font-size:14px;font-weight:750;color:#173d2a;
+    background:linear-gradient(135deg,#b6f0cc,#7fd6a3);
+    box-shadow:0 10px 24px rgba(111,211,154,.35);
+    transition:transform .18s cubic-bezier(.22,1,.36,1);
+  }
+  .primary-btn:hover{transform:translateY(-2px)}
+  .primary-btn:active{transform:scale(.94)}
+  .primary-btn.copied{background:linear-gradient(135deg,#7fd6a3,#4fb37c);color:#fff}
+
+  /* 关于/参与者 */
+  .panel{
+    margin-top:34px;padding:30px;border-radius:var(--radius);
+    background:var(--glass);border:1px solid var(--border);
+    backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+    box-shadow:var(--shadow);
+  }
+  .panel h2{margin:0 0 16px;font-size:24px;font-weight:800}
+  .panel h3{margin:22px 0 10px;font-size:17px;font-weight:750;color:#2f6b4d}
+  .panel p,.panel li{font-size:14.5px;line-height:1.85;color:var(--muted)}
+  .panel ul{padding-left:20px;margin:8px 0}
+
+  .table-wrap{overflow-x:auto;border-radius:22px}
+  table.people{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+  table.people th,table.people td{padding:13px 16px;text-align:left}
+  table.people thead th{
+    font-size:12.5px;color:var(--muted);font-weight:750;letter-spacing:.5px;
+    border-bottom:1px solid rgba(127,214,163,.35);
+  }
+  table.people tbody tr{transition:background .2s}
+  table.people tbody tr:hover{background:rgba(159,224,184,.2)}
+  table.people tbody td{border-bottom:1px solid rgba(127,214,163,.18);color:var(--text);font-weight:600}
+  .role-tag{
+    margin-left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+    color:#2f6b4d;background:rgba(159,224,184,.5);vertical-align:middle;
+  }
+
+  /* 页脚 */
+  .footer{
+    margin-top:40px;padding:20px 8px;text-align:center;font-size:13px;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  }
+  .footer a{font-weight:650;color:#3f9f6f;transition:opacity .2s}
+  .footer a:hover{opacity:.75}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);
+    padding:11px 22px;border-radius:999px;font-size:14px;font-weight:700;color:#173d2a;
+    background:rgba(255,255,255,.85);border:1px solid var(--border);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 12px 30px rgba(80,160,120,.25);
+    opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.22,1,.36,1);z-index:99;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:720px){
+    .nav{flex-wrap:wrap;gap:10px}
+    .gd-tip{margin-left:0;width:100%;text-align:center;white-space:normal}
+    .search-wrap{flex-direction:column}
+    .search-btn{width:100%}
+    .grid{grid-template-columns:1fr}
+    .detail-card,.panel{padding:22px}
+  }
+</style>
+</head>
+<body>
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+
+<div class="app">
+  <nav class="nav">
+    <a class="brand" href="#/">Sy Images</a>
+    <div class="nav-links">
+      <button class="nav-link" data-route="#/">首页</button>
+      <button class="nav-link" data-route="#/about">关于</button>
+      <button class="nav-link" data-route="#/people">参与者名单</button>
+    </div>
+    <a class="gd-tip" href="https://gd.xychr.com/zh/" target="_blank" rel="noopener">推荐使用 GitHub 开源项目 Ghost Downloader 进行下载</a>
+  </nav>
+
+  <!-- 首页 -->
+  <section class="page" id="page-home">
+    <div class="hero">
+      <h1>Sy Images</h1>
+      <p>Windows 系统镜像分享 · 小圈子自用</p>
+    </div>
+
+    <div class="search-wrap">
+      <input class="search-input" id="searchInput" type="text" placeholder="搜索文件名 / 大小 / ED2K，回车或点搜索">
+      <button class="search-btn" id="searchBtn">搜索</button>
+    </div>
+
+    <div class="filters" id="filters"></div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <div class="icon">🍃</div>
+      <div>没有找到匹配的镜像，换个关键词或筛选试试。</div>
+    </div>
+  </section>
+
+  <!-- 详情页 -->
+  <section class="page" id="page-detail">
+    <div class="detail-top">
+      <button class="back-btn" id="backBtn">← 返回</button>
+    </div>
+    <div class="detail-card" id="detailCard"></div>
+  </section>
+
+  <!-- 关于 -->
+  <section class="page" id="page-about">
+    <div class="panel">
+      <h2>关于 Sy Images</h2>
+      <p>Sy Images 是一个小圈子自用的 Windows 系统镜像分享站，收录 Windows 11 / 10 / 8.1 / 8 / 7 / XP 以及 Office 等常见镜像，方便朋友之间快速查找和下载。</p>
+
+      <h3>下载方式</h3>
+      <p>本站镜像均提供 ED2K 链接。推荐使用 GitHub 开源项目 <a href="https://gd.xychr.com/zh/" target="_blank" rel="noopener" style="color:#3f9f6f;font-weight:650">Ghost Downloader</a> 进行下载，复制 ED2K 链接后粘贴到下载器中即可。</p>
+
+      <h3>使用说明</h3>
+      <ul>
+        <li>在首页搜索或按 Windows 版本筛选镜像。</li>
+        <li>点击卡片进入详情页查看文件名、大小和完整 ED2K。</li>
+        <li>点击“复制 ED2K”按钮复制链接，复制成功会有提示。</li>
+      </ul>
+
+      <h3>免责声明</h3>
+      <p>本站仅用于小圈子学习交流与资源整理，所有镜像均来自公开渠道，版权归 Microsoft 及相关权利人所有。请勿用于商业用途，下载后请于 24 小时内删除。</p>
+
+      <h3>致谢</h3>
+      <p>感谢所有参与整理、测试和分享的朋友，完整名单见“参与者名单”页面。</p>
+    </div>
+  </section>
+
+  <!-- 参与者名单 -->
+  <section class="page" id="page-people">
+    <div class="panel">
+      <h2>参与者名单</h2>
+      <div class="table-wrap">
+        <table class="people">
+          <thead>
+            <tr><th>QQ 昵称</th><th>QQ 号</th></tr>
+          </thead>
+          <tbody id="peopleBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>by SuYun3500</span>
+    <a href="https://github.com/TianGuanCiFu-0" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+/* ========== 数据 ========== */
+const IMAGES = [
+  {
+    id: "win11-consumer-26h2-x64",
+    title: "Windows 11 消费者版本 26H2（2026年12月更新）x64",
+    version: "Windows 11",
+    filename: "zh-cn_windows_11_consumer_editions_version_26h2_updated_dec_2026_x64_dvd_9a9c5aa2.iso",
+    size: "8.98GB",
+    ed2k: "ed2k://|file|zh-cn_windows_11_consumer_editions_version_26h2_updated_dec_2026_x64_dvd_9a9c5aa2.iso|9645996032|01EAA6A2BC1948BF440891A8CEE6C469|/"
+  },
+  {
+    id: "win11-business-26h2-x64",
+    title: "Windows 11 商业版 26H2（2026年12月更新）x64",
+    version: "Windows 11",
+    filename: "zh-cn_windows_11_business_editions_version_26h2_updated_dec_2026_x64_dvd_7d2d5202.iso",
+    size: "8.87GB",
+    ed2k: "ed2k://|file|zh-cn_windows_11_business_editions_version_26h2_updated_dec_2026_x64_dvd_7d2d5202.iso|9521555456|4A0D6B1E223BA91D046689E1215E7594|/"
+  },
+  {
+    id: "win11-consumer-26h2-arm64",
+    title: "Windows 11 消费者版本 26H2（2026年12月更新）ARM64",
+    version: "Windows 11",
+    filename: "zh-cn_windows_11_consumer_editions_version_26h2_updated_dec_2026_arm64_dvd_9a9c5aa2.iso",
+    size: "8.75GB",
+    ed2k: "ed2k://|file|zh-cn_windows_11_consumer_editions_version_26h2_updated_dec_2026_arm64_dvd_9a9c5aa2.iso|9396934656|793BD0858FEF1187C765ACD7B91ADC0F|/"
+  },
+  {
+    id: "win10-consumer-22h2-x64",
+    title: "Windows 10 消费者版本 22H2（2025年10月更新）x64",
+    version: "Windows 10",
+    filename: "zh-cn_windows_10_consumer_editions_version_22h2_updated_oct_2025_x64_dvd_38efd00d.iso",
+    size: "6.68GB",
+    ed2k: "ed2k://|file|zh-cn_windows_10_consumer_editions_version_22h2_updated_oct_2025_x64_dvd_38efd00d.iso|7168839680|C16CA4505649F9128F6F42A1DE2D7526|/"
+  },
+  {
+    id: "win10-consumer-22h2-x86",
+    title: "Windows 10 消费者版本 22H2（2025年10月更新）x86",
+    version: "Windows 10",
+    filename: "zh-cn_windows_10_consumer_editions_version_22h2_updated_oct_2025_x86_dvd_38efd00d.iso",
+    size: "4.66GB",
+    ed2k: "ed2k://|file|zh-cn_windows_10_consumer_editions_version_22h2_updated_oct_2025_x86_dvd_38efd00d.iso|5006340096|D47C99F7CDD07F9F00B2ACFD97150B4A|/"
+  },
+  {
+    id: "win10-business-22h2-x64",
+    title: "Windows 10 商业版 22H2（2025年10月更新）x64",
+    version: "Windows 10",
+    filename: "zh-cn_windows_10_business_editions_version_22h2_updated_oct_2025_x64_dvd_d4e92df7.iso",
+    size: "6.51GB",
+    ed2k: "ed2k://|file|zh-cn_windows_10_business_editions_version_22h2_updated_oct_2025_x64_dvd_d4e92df7.iso|6985566208|B50B6640516921F413482D1D468690A7|/"
+  },
+  {
+    id: "win81-x64",
+    title: "Windows 8.1 多版本 完整更新版 x64",
+    version: "Windows 8.1",
+    filename: "cn_windows_8.1_with_update_x64_dvd_6051473.iso",
+    size: "4.2GB",
+    ed2k: "ed2k://|file|cn_windows_8.1_with_update_x64_dvd_6051473.iso|4504475648|D66BEF759548656EDA981D902A957545|/"
+  },
+  {
+    id: "win81-x86",
+    title: "Windows 8.1 多版本 完整更新版 x86",
+    version: "Windows 8.1",
+    filename: "cn_windows_8.1_with_update_x86_dvd_6051523.iso",
+    size: "3.12GB",
+    ed2k: "ed2k://|file|cn_windows_8.1_with_update_x86_dvd_6051523.iso|3349960704|C1B8A61BD8F1300825BF03C4D31B35A0|/"
+  },
+  {
+    id: "win8-x64",
+    title: "Windows 8 多版本 x64",
+    version: "Windows 8",
+    filename: "cn_windows_8_x64_dvd_915407.iso",
+    size: "3.4GB",
+    ed2k: "ed2k://|file|cn_windows_8_x64_dvd_915407.iso|3652950016|5C7F8C212BD3A1827866563773A431C2|/"
+  },
+  {
+    id: "win8-x86",
+    title: "Windows 8 多版本 x86",
+    version: "Windows 8",
+    filename: "cn_windows_8_x86_dvd_915414.iso",
+    size: "2.5GB",
+    ed2k: "ed2k://|file|cn_windows_8_x86_dvd_915414.iso|2679801856|9AF10141BFD61BC66D9D6459758D7749|/"
+  },
+  {
+    id: "win8-pro-vl-x64",
+    title: "Windows 8 专业版 VL x64",
+    version: "Windows 8",
+    filename: "cn_windows_8_pro_vl_x64_dvd_917773.iso",
+    size: "3.31GB",
+    ed2k: "ed2k://|file|cn_windows_8_pro_vl_x64_dvd_917773.iso|3558014976|7956620A80428F37D4F2989CB5CF3B5A|/"
+  },
+  {
+    id: "win7-ultimate-sp1-x64",
+    title: "Windows 7 旗舰版 SP1 x64",
+    version: "Windows 7",
+    filename: "cn_windows_7_ultimate_with_sp1_x64_dvd_u_677408.iso",
+    size: "3.19GB",
+    ed2k: "ed2k://|file|cn_windows_7_ultimate_with_sp1_x64_dvd_u_677408.iso|3420557312|B58548681854236C7939003B583A8078|/"
+  },
+  {
+    id: "win7-ultimate-sp1-x86",
+    title: "Windows 7 旗舰版 SP1 x86",
+    version: "Windows 7",
+    filename: "cn_windows_7_ultimate_with_sp1_x86_dvd_u_677486.iso",
+    size: "2.47GB",
+    ed2k: "ed2k://|file|cn_windows_7_ultimate_with_sp1_x86_dvd_u_677486.iso|2653276160|7503E4B9B8738DFCB95872445C72AEFB|/"
+  },
+  {
+    id: "win7-pro-sp1-x64",
+    title: "Windows 7 专业版 SP1 x64",
+    version: "Windows 7",
+    filename: "cn_windows_7_professional_with_sp1_x64_dvd_u_677031.iso",
+    size: "3.19GB",
+    ed2k: "ed2k://|file|cn_windows_7_professional_with_sp1_x64_dvd_u_677031.iso|3420557312|430BEDC0F22FA18001F717F7AF08C9D5|/"
+  },
+  {
+    id: "winxp-pro-sp3-x86",
+    title: "Windows XP 专业版 SP3 x86",
+    version: "Windows XP",
+    filename: "zh-hans_windows_xp_professional_with_service_pack_3_x86_cd_x14-80404.iso",
+    size: "601.04MB",
+    ed2k: "ed2k://|file|zh-hans_windows_xp_professional_with_service_pack_3_x86_cd_x14-80404.iso|630239232|CD0900AFA058ACB6345761969CBCBFF4|/"
+  },
+  {
+    id: "winxp-pro-sp3-vl-x86",
+    title: "Windows XP 专业版 SP3 VL x86",
+    version: "Windows XP",
+    filename: "zh-hans_windows_xp_professional_with_service_pack_3_x86_cd_vl_x14-74070.iso",
+    size: "601.04MB",
+    ed2k: "ed2k://|file|zh-hans_windows_xp_professional_with_service_pack_3_x86_cd_vl_x14-74070.iso|630237184|EC51916C9D9B8B931195EE0D6EE9B40E|/"
+  },
+  {
+    id: "winxp-home-sp3-x86",
+    title: "Windows XP 家庭版 SP3 x86",
+    version: "Windows XP",
+    filename: "zh-hans_windows_xp_home_with_service_pack_3_x86_cd_x14-92408.iso",
+    size: "583.45MB",
+    ed2k: "ed2k://|file|zh-hans_windows_xp_home_with_service_pack_3_x86_cd_x14-92408.iso|611794944|81DC0766DFB4082E18F1985D535C14D6|/"
+  },
+  {
+    id: "office-2021-proplus-retail",
+    title: "Microsoft Office 2021 专业增强版（零售版）",
+    version: "Office",
+    filename: "ProPlus2021Retail.img",
+    size: "4.86GB",
+    ed2k: "ed2k://|file|ProPlus2021Retail.img|5221414912|8B767E232A8E77C79431F09D3D59D9C9|/"
+  }
+];
+
+const PEOPLE = [
+  { name: "SuYun3500", qq: "2067182088", role: "站长" },
+  { name: "知南辞^", qq: "1183265081" },
+  { name: "lclimir_left", qq: "3912506607" },
+  { name: "星澜", qq: "3434006139" },
+  { name: "BBQ", qq: "3782030814" },
+  { name: "𝓑𝓲𝓷𝓰.", qq: "2293794356" },
+  { name: "ㅤㅤ", qq: "1279720788" },
+  { name: "画船听雨眠", qq: "616071017" },
+  { name: "景", qq: "3550602652" },
+  { name: "江南", qq: "2230516858" },
+  { name: "1310664515", qq: "1310664515" },
+  { name: "qz", qq: "3792983651" },
+  { name: "梭梭114514", qq: "1413238289" },
+  { name: "zc🅥", qq: "1499385382" }
+];
+
+/* ========== 状态 ========== */
+const state = {
+  query: "",
+  selected: new Set(),
+  allSelected: true
+};
+
+const VERSIONS = [...new Set(IMAGES.map(i => i.version))];
+
+/* ========== 工具 ========== */
+const $ = s => document.querySelector(s);
+const toast = $("#toast");
+let toastTimer = null;
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
+}
+
+async function copyText(text, btn, originalText){
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+    }else{
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    showToast("已复制 ED2K 链接");
+    if(btn){
+      btn.classList.add("copied");
+      btn.textContent = "已复制";
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.textContent = originalText;
+      }, 1400);
+    }
+  }catch(e){
+    showToast("复制失败，请手动复制");
+  }
+}
+
+/* ========== 渲染筛选 ========== */
+function renderFilters(){
+  const box = $("#filters");
+  box.innerHTML = "";
+
+  const allBtn = document.createElement("button");
+  allBtn.className = "chip" + (state.allSelected ? " active" : "");
+  allBtn.textContent = "全部";
+  allBtn.onclick = () => {
+    state.allSelected = true;
+    state.selected.clear();
+    renderFilters();
+    renderGrid();
+  };
+  box.appendChild(allBtn);
+
+  VERSIONS.forEach(v => {
+    const chip = document.createElement("button");
+    chip.className = "chip" + (!state.allSelected && state.selected.has(v) ? " active" : "");
+    chip.textContent = v;
+    chip.onclick = () => {
+      state.allSelected = false;
+      if(state.selected.has(v)) state.selected.delete(v);
+      else state.selected.add(v);
+      if(state.selected.size === 0) state.allSelected = true;
+      renderFilters();
+      renderGrid();
+    };
+    box.appendChild(chip);
+  });
+}
+
+/* ========== 过滤 ========== */
+function getFiltered(){
+  const q = state.query.trim().toLowerCase();
+  return IMAGES.filter(img => {
+    const passVersion = state.allSelected || state.selected.has(img.version);
+    if(!passVersion) return false;
+    if(!q) return true;
+    const hay = `${img.filename} ${img.size} ${img.ed2k} ${img.title}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+/* ========== 渲染卡片 ========== */
+function renderGrid(){
+  const grid = $("#grid");
+  const empty = $("#empty");
+  const list = getFiltered();
+
+  grid.innerHTML = "";
+  if(list.length === 0){
+    empty.classList.add("show");
+    return;
+  }
+  empty.classList.remove("show");
+
+  list.forEach(img => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-title">${img.title}</div>
+      <div class="card-meta">
+        <span class="badge">${img.version}</span>
+        <span class="size">${img.size}</span>
+      </div>
+      <div class="card-ed2k">${img.ed2k}</div>
+      <button class="copy-btn" data-copy="${img.id}">复制 ED2K</button>
+    `;
+    card.addEventListener("click", e => {
+      if(e.target.closest(".copy-btn")) return;
+      location.hash = `#/detail/${img.id}`;
+    });
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const img = IMAGES.find(i => i.id === btn.dataset.copy);
+      if(img) copyText(img.ed2k, btn, "复制 ED2K");
+    });
+  });
+}
+
+/* ========== 详情 ========== */
+function renderDetail(id){
+  const img = IMAGES.find(i => i.id === id);
+  const box = $("#detailCard");
+  if(!img){
+    box.innerHTML = `<div class="detail-title">未找到该镜像</div>`;
+    return;
+  }
+  box.innerHTML = `
+    <h1 class="detail-title">${img.title}</h1>
+    <table class="info-table">
+      <tr><th>文件名</th><td>${img.filename}</td></tr>
+      <tr><th>大小</th><td>${img.size}</td></tr>
+      <tr><th>ED2K</th><td>${img.ed2k}</td></tr>
+    </table>
+    <div class="detail-actions">
+      <button class="primary-btn" id="detailCopy">复制 ED2K</button>
+    </div>
+  `;
+  const copyBtn = $("#detailCopy");
+  copyBtn.addEventListener("click", () => copyText(img.ed2k, copyBtn, "复制 ED2K"));
+}
+
+/* ========== 参与者 ========== */
+function renderPeople(){
+  const body = $("#peopleBody");
+  body.innerHTML = PEOPLE.map(p => `
+    <tr>
+      <td>${p.name}${p.role ? `<span class="role-tag">${p.role}</span>` : ""}</td>
+      <td>${p.qq}</td>
+    </tr>
+  `).join("");
+}
+
+/* ========== 路由 ========== */
+function setActiveNav(route){
+  document.querySelectorAll(".nav-link").forEach(btn => {
+    const r = btn.dataset.route;
+    const active = (route === "#/about" && r === "#/about") ||
+                   (route === "#/people" && r === "#/people") ||
+                   (r === "#/" && (route === "#/" || route.startsWith("#/detail")));
+    btn.classList.toggle("active", active);
+  });
+}
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const el = $(id);
+  if(el) el.classList.add("active");
+}
+
+function router(){
+  const hash = location.hash || "#/";
+  if(hash.startsWith("#/detail/")){
+    const id = decodeURIComponent(hash.replace("#/detail/", ""));
+    renderDetail(id);
+    showPage("#page-detail");
+    setActiveNav(hash);
+    window.scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
+  if(hash === "#/about"){
+    showPage("#page-about");
+    setActiveNav(hash);
+    window.scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
+  if(hash === "#/people"){
+    showPage("#page-people");
+    setActiveNav(hash);
+    window.scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
+  showPage("#page-home");
+  setActiveNav("#/");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ========== 事件 ========== */
+function bindEvents(){
+  document.querySelectorAll(".nav-link").forEach(btn => {
+    btn.addEventListener("click", () => location.hash = btn.dataset.route);
+  });
+
+  const input = $("#searchInput");
+  const doSearch = () => {
+    state.query = input.value;
+    renderGrid();
+  };
+  $("#searchBtn").addEventListener("click", doSearch);
+  input.addEventListener("keydown", e => {
+    if(e.key === "Enter") doSearch();
+  });
+
+  $("#backBtn").addEventListener("click", () => {
+    if(history.length > 1) history.back();
+    else location.hash = "#/";
+  });
+
+  window.addEventListener("hashchange", router);
+}
+
+/* ========== 初始化 ========== */
+renderFilters();
+renderGrid();
+renderPeople();
+bindEvents();
+router();
+</script>
+</body>
+</html>
